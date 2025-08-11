@@ -1,35 +1,59 @@
 import "./index.css";
+import { useState, useEffect } from "react";
 
-// components
-import Card from "./components/Card";
-
-interface IBookList {
-  title: string;
-  subTitle: string;
+interface IUsers {
+  id: number;
+  name: string;
+  username: string;
+  email?: string;
 }
 
 const App = () => {
-  const bookList: IBookList[] = [
-    {
-      title: "BeeKeeper",
-      subTitle:
-        "A relentless tale of vengeance and justice, where a former operative turns into an unstoppable force, battling corruption and deceit with precision, fury, and an unbreakable code of honor.",
-    },
-    {
-      title: "Prison Break",
-      subTitle:
-        "A brilliant structural engineer hatches an audacious plan to infiltrate prison, outwit deadly foes, and rescue his brother from execution, igniting a gripping saga of loyalty, sacrifice, and relentless escape.",
-    },
-    {
-      title: "Pagpag",
-      subTitle:
-        "A group of friends ignores a Filipino funeral superstition, unleashing a vengeful spirit that hunts them one by one, forcing them to confront chilling secrets and the curse they awakened.",
-    },
-  ];
+  const [users, setUsers] = useState<IUsers[]>([]);
 
+  useEffect(() => {
+    const fetching = async () => {
+      const res = await fetch("https://jsonplaceholder.typicode.com/users");
+      const data: IUsers[] = await res.json();
+
+      if (!res.ok) {
+        throw new Error("Error");
+      }
+
+      setUsers(data);
+    };
+    fetching();
+  }, []);
   return (
-    <div className="hv-100 d-flex align-items-center bg-dark text-white">
-      <Card book={bookList} />
+    <div className="w-100 hv-100 container">
+      <div className="row table-responsive">
+        <table className="table table-bordered table-striped">
+          <thead className="table-dark">
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Name</th>
+              <th scope="col">Username</th>
+              <th scope="col">Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.length > 0 ? (
+              users.map((u) => (
+                <tr key={u.id}>
+                  <th scope="row">{u.id}</th>
+                  <td>{u.name}</td>
+                  <td>{u.username}</td>
+                  <td>{u.email}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={4}>No data found</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };
