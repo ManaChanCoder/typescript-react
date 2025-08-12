@@ -10,6 +10,7 @@ interface IUsers {
 
 const App = () => {
   const [users, setUsers] = useState<IUsers[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>("");
 
   useEffect(() => {
     const fetching = async () => {
@@ -19,14 +20,28 @@ const App = () => {
       if (!res.ok) {
         throw new Error("Error");
       }
+      const filteredData = data.filter((user) =>
+        user.name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
 
-      setUsers(data);
+      setUsers(filteredData);
     };
     fetching();
-  }, []);
+  }, [searchTerm]);
+
   return (
     <div className="w-100 hv-100 container">
       <div className="row table-responsive">
+        <div className="col d-flex justify-content-end p-0 my-2">
+          <input
+            type="text"
+            placeholder="Search name..."
+            className="p-1 outline-none"
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setSearchTerm(e.target.value)
+            }
+          />
+        </div>
         <table className="table table-bordered table-striped">
           <thead className="table-dark">
             <tr>
@@ -48,7 +63,9 @@ const App = () => {
               ))
             ) : (
               <tr>
-                <td colSpan={4}>No data found</td>
+                <td colSpan={4} className="text-center">
+                  No data found
+                </td>
               </tr>
             )}
           </tbody>
